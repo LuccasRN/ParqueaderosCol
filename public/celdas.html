@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Celdas - Autos Colombia</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f7fb; }
+    header { background:#1d4ed8; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+    nav a { margin-right:15px; color:#fff; text-decoration:none; font-size:14px; }
+    nav a:hover { text-decoration:underline; }
+    .container { padding:20px 30px; }
+    form { background:#fff; padding:15px; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.1); max-width:400px; }
+    label { display:block; margin-top:10px; }
+    input, select { width:100%; padding:8px; margin-top:5px; border-radius:6px; border:1px solid #ccc; }
+    button { margin-top:15px; padding:8px 16px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+    button:hover { background:#1d4ed8; }
+    table { border-collapse:collapse; margin-top:20px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+    th, td { border:1px solid #e5e7eb; padding:8px 12px; font-size:13px; }
+    th { background:#eff6ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>Autos Colombia</strong>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="entrada.html">Entradas</a>
+        <a href="salida.html">Salidas</a>
+        <a href="celdas.html">Celdas</a>
+        <a href="vehiculos.html">Vehículos</a>
+        <a href="pagos.html">Pagos</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>Gestión de celdas</h2>
+
+    <form id="cellForm">
+      <label>Código
+        <input name="code" required />
+      </label>
+      <label>Tipo
+        <select name="type">
+          <option value="carro">Carro</option>
+          <option value="moto">Moto</option>
+        </select>
+      </label>
+      <label>Piso
+        <input name="floor" />
+      </label>
+      <button type="submit">Crear celda</button>
+    </form>
+
+    <h3>Listado de celdas</h3>
+    <table id="cellsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Código</th>
+          <th>Tipo</th>
+          <th>Piso</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadCells() {
+      try {
+        const resp = await fetch('/api/cells');
+        const cells = await resp.json();
+        const tbody = document.querySelector('#cellsTable tbody');
+        tbody.innerHTML = '';
+        cells.forEach(c => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${c.id}</td><td>${c.code}</td><td>${c.type}</td><td>${c.floor || ''}</td><td>${c.status}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('cellForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        code: form.code.value,
+        type: form.type.value,
+        floor: form.floor.value
+      };
+      await fetch('/api/cells', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      form.reset();
+      loadCells();
+    });
+
+    loadCells();
+  </script>
+</body>
+</html>

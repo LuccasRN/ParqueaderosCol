@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pagos - Autos Colombia</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f7fb; }
+    header { background:#1d4ed8; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+    nav a { margin-right:15px; color:#fff; text-decoration:none; font-size:14px; }
+    nav a:hover { text-decoration:underline; }
+    .container { padding:20px 30px; }
+    form { background:#fff; padding:15px; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.1); max-width:450px; }
+    label { display:block; margin-top:10px; }
+    input, select { width:100%; padding:8px; margin-top:5px; border-radius:6px; border:1px solid #ccc; }
+    button { margin-top:15px; padding:8px 16px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+    button:hover { background:#1d4ed8; }
+    table { border-collapse:collapse; margin-top:20px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+    th, td { border:1px solid #e5e7eb; padding:8px 12px; font-size:13px; }
+    th { background:#eff6ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>Autos Colombia</strong>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="entrada.html">Entradas</a>
+        <a href="salida.html">Salidas</a>
+        <a href="celdas.html">Celdas</a>
+        <a href="vehiculos.html">Vehículos</a>
+        <a href="pagos.html">Pagos</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>Registrar pago de mensualidad</h2>
+
+    <form id="paymentForm">
+      <label>Nombre cliente
+        <input name="clientName" required />
+      </label>
+      <label>Placa vehículo
+        <input name="plate" />
+      </label>
+      <label>Mes a pagar
+        <input name="month" placeholder="Noviembre 2025" />
+      </label>
+      <label>Monto
+        <input name="amount" type="number" required />
+      </label>
+      <label>Método de pago
+        <select name="method">
+          <option value="efectivo">Efectivo</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="transferencia">Transferencia</option>
+        </select>
+      </label>
+      <button type="submit">Registrar pago</button>
+    </form>
+
+    <h3>Pagos registrados</h3>
+    <table id="paymentsTable">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Placa</th>
+          <th>Mes</th>
+          <th>Monto</th>
+          <th>Método</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function loadPayments() {
+      try {
+        const resp = await fetch('/api/payments');
+        const list = await resp.json();
+        const tbody = document.querySelector('#paymentsTable tbody');
+        tbody.innerHTML = '';
+        list.forEach(p => {
+          const tr = document.createElement('tr');
+          const clientName = p.Client ? p.Client.name : '';
+          tr.innerHTML =
+            `<td>${p.paymentDate}</td><td>${clientName}</td><td>-</td><td>-</td><td>$${p.amount}</td><td>${p.paymentMethod}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const data = {
+        clientName: f.clientName.value,
+        plate: f.plate.value,
+        month: f.month.value,
+        amount: f.amount.value,
+        method: f.method.value,
+        userId: 1
+      };
+      await fetch('/api/payments/monthly', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      f.reset();
+      loadPayments();
+    });
+
+    loadPayments();
+  </script>
+</body>
+</html>

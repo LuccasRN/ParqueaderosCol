@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - Autos Colombia</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f7fb; }
+    header { background:#1d4ed8; color:#fff; padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+    h1 { margin:0; font-size:20px; }
+    .container { padding:20px 30px; }
+    .cards { display:flex; gap:20px; flex-wrap:wrap; }
+    .card { background:#fff; padding:20px; border-radius:12px; box-shadow:0 2px 6px rgba(0,0,0,.1); flex:1 1 220px; }
+    .card h3 { margin-top:0; }
+    nav a { margin-right:15px; color:#fff; text-decoration:none; font-size:14px; }
+    nav a:hover { text-decoration:underline; }
+    pre { background:#0f172a; color:#e5e7eb; padding:10px; border-radius:8px; margin-top:10px; max-width:700px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Autos Colombia</h1>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="entrada.html">Entradas</a>
+        <a href="salida.html">Salidas</a>
+        <a href="celdas.html">Celdas</a>
+        <a href="vehiculos.html">Vehículos</a>
+        <a href="pagos.html">Pagos</a>
+      </nav>
+    </div>
+    <div>
+      admin |
+      <a href="login.html" style="color:#bfdbfe;">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>Resumen general</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Celdas</h3>
+        <p id="cellsSummary">Cargando...</p>
+      </div>
+      <div class="card">
+        <h3>Vehículos dentro</h3>
+        <p id="vehiclesInside">Cargando...</p>
+      </div>
+      <div class="card">
+        <h3>Pagos del día</h3>
+        <p id="paymentsToday">$ -</p>
+      </div>
+    </div>
+
+    <h2>Últimos movimientos</h2>
+    <pre id="movements">Cargando...</pre>
+  </div>
+
+  <script>
+    async function loadSummary() {
+      try {
+        const resp = await fetch('/api/dashboard/summary');
+        const json = await resp.json();
+        document.getElementById('cellsSummary').textContent =
+          `Totales: ${json.cellsTotal} | Ocupadas: ${json.cellsOcupadas} | Libres: ${json.cellsLibres}`;
+        document.getElementById('vehiclesInside').textContent =
+          `${json.vehiclesInside} vehículos dentro`;
+        document.getElementById('paymentsToday').textContent =
+          `$ ${json.paymentsToday}`;
+      } catch (err) {
+        document.getElementById('cellsSummary').textContent = 'Error cargando resumen';
+      }
+    }
+
+    async function loadMovements() {
+      try {
+        const resp = await fetch('/api/dashboard/movements');
+        const json = await resp.json();
+        let text = '';
+        text += 'Entradas recientes:\n';
+        json.entries.forEach(e => {
+          text += `${e.entryTime}  ${e.Vehicle ? e.Vehicle.plate : ''}  Entrada\n`;
+        });
+        text += '\nSalidas recientes:\n';
+        json.exits.forEach(s => {
+          const plate = s.Entry && s.Entry.Vehicle ? s.Entry.Vehicle.plate : '';
+          text += `${s.exitTime}  ${plate}  Salida\n`;
+        });
+        document.getElementById('movements').textContent = text;
+      } catch (err) {
+        document.getElementById('movements').textContent = 'Error cargando movimientos';
+      }
+    }
+
+    loadSummary();
+    loadMovements();
+  </script>
+</body>
+</html>
